@@ -7,8 +7,8 @@
       "schema_version": "1.0.0",
       "id": "stage_navigator",
       "name": "Stage Navigator",
-      "tagline": "Navigate road profiles and onboard footage by distance",
-      "version": "0.2.1",
+      "tagline": "Build editable road profiles and navigate by onboard frame",
+      "version": "0.3.0",
       "type": "add-on",
       "maintainer": "RallyBench",
       "license": [
@@ -19,9 +19,9 @@
         "3D View",
         "Animation"
       ],
-      "archive_url": "./stage_navigator-0.2.1.zip",
-      "archive_size": 11098,
-      "archive_hash": "sha256:4ead02decd343fdaa635e549174e77a88ea6203a6661c3db1d44627715a13c53"
+      "archive_url": "./stage_navigator-0.3.0.zip",
+      "archive_size": 16367,
+      "archive_hash": "sha256:01f9f4847fcb1bc5f3a1946dce5a45c42006595eeed6c398ff62b2cb8e1e6ee3"
     }
   ]
 }

@@ -7,7 +7,7 @@ from bpy.app.handlers import persistent
 from bpy.props import BoolProperty, FloatProperty, IntProperty, PointerProperty, StringProperty
 from mathutils import Vector
 from .route import Route, cross_section, survey
-from . import overlay
+from . import overlay, profile
 
 with Path(__file__).with_name('blender_manifest.toml').open('rb') as manifest:
     VERSION = tomllib.load(manifest)['version']
@@ -46,6 +46,13 @@ def clear(*_):
 
 
 class StageSettings(bpy.types.PropertyGroup):
+    compare: StringProperty(name='粉色对照网格')
+    guides: StringProperty(name='引导线集合')
+    fixed_width: BoolProperty(name='固定路宽（默认跟随左右引导线）')
+    target_width: FloatProperty(name='路宽 (m)', min=2, max=9, default=5)
+    smoothing: FloatProperty(name='纵向平滑', default=.65, min=0, max=1, subtype='FACTOR')
+    left: PointerProperty(type=profile.Side)
+    right: PointerProperty(type=profile.Side)
     start: FloatProperty(name='从 (m)', default=13200, min=0, precision=1)
     end: FloatProperty(name='到 (m)', default=13800, min=0, precision=1)
     width: FloatProperty(name='参考路宽 (m)', default=5, min=3, max=8, precision=2)
@@ -150,9 +157,11 @@ class MakeGuides(bpy.types.Operator):
                     point.handle_left_type = point.handle_right_type = 'AUTO'
                 obj = bpy.data.objects.new(curve.name, curve)
                 objects.append(obj)
+                obj['stage_role'] = f'ROAD_{role}'
                 obj.show_in_front = True
                 collection.objects.link(obj)
             context.scene.collection.children.link(collection)
+            opts.guides = collection.name
         except Exception:
             for obj in objects:
                 bpy.data.objects.remove(obj, do_unlink=True)
@@ -337,7 +346,7 @@ def draw_profile():
         overlay.draw(session, session.survey_key == survey_key(bpy.context))
 
 
-classes = (StageSettings, Navigate, MakeGuides, StagePanel)
+classes = (profile.Side, StageSettings, Navigate, MakeGuides, profile.BuildProfile, StagePanel, profile.ProfilePanel)
 handlers = (bpy.app.handlers.load_pre, bpy.app.handlers.undo_pre, bpy.app.handlers.redo_pre)
 
 

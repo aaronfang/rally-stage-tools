@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+from .profile import comparison
 import blf
 import bpy
 import gpu
@@ -58,10 +59,12 @@ def draw(state, show_guides):
             paint('LINES', segments(projected), MINT)
         paint('TRI_FAN', [(x, y), (x+width, y), (x+width, y+162*ui), (x, y+162*ui)], (0.025, 0.05, 0.07, 0.93))
         label(x+12*ui, y+140*ui, f'{state.distance:,.1f} m    /    CROSS SECTION', MINT)
+        rebuilt = comparison(ctx, state)
         heights = [p.z for p, _ in samples if p is not None]
         if not heights:
             label(x+12*ui, y+74*ui, 'No terrain hit within ±25 m')
             return
+        heights.extend(z for d, z in rebuilt if abs(d) <= 6)
         center = samples[24][0]
         ref = center.z if center is not None else state.origin.z
         low = min(min(heights)-ref, -0.1)
@@ -84,6 +87,12 @@ def draw(state, show_guides):
                 label(x+width-78*ui, y+140*ui, 'REVIEW', GOLD)
         profile = [(px(i), py(p.z-ref)) if p is not None else None for i, (p, _) in enumerate(samples)]
         paint('LINES', segments(profile), MINT)
+        if rebuilt:
+            pink = (1., .38, .64, 1.)
+            trace = [(px(24 + d*4), py(z-ref)) if abs(d) <= 6 else None for d, z in rebuilt]
+            paint('LINES', segments(trace), pink)
+            if width > 380 * ui:
+                label(x+237*ui, y+140*ui, 'REBUILT', pink)
         bars = [(px(i), y+(28+12*f)*ui) for i, (_, value) in enumerate(samples) if value is not None for f in (0, value)]
         paint('LINES', bars, GOLD)
         if bars:
