@@ -1,0 +1,10 @@
+schema_version = "1.0.0"
+id = "stage_navigator"
+version = "0.2.0"
+name = "Stage Navigator"
+tagline = "Navigate road profiles and onboard footage by distance"
+maintainer = "RallyBench"
+type = "add-on"
+tags = ["3D View", "Animation"]
+blender_version_min = "5.3.0"
+license = ["SPDX:GPL-3.0-or-later"]
