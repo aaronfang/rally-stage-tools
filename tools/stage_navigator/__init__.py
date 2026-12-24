@@ -1,10 +1,16 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+from pathlib import Path
+import tomllib
+
 import bpy
 from bpy.app.handlers import persistent
 from bpy.props import BoolProperty, FloatProperty, IntProperty, PointerProperty, StringProperty
 from mathutils import Vector
 from .route import Route, cross_section, survey
 from . import overlay
+
+with Path(__file__).with_name('blender_manifest.toml').open('rb') as manifest:
+    VERSION = tomllib.load(manifest)['version']
 
 
 class Session:
@@ -267,7 +273,7 @@ class StagePanel(bpy.types.Panel):
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'
     bl_category = 'Stage'
-    bl_label = '赛段导航'
+    bl_label = f'赛段导航 · {VERSION}'
 
     def draw(self, context):
         layout = self.layout
